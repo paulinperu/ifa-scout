@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>International Football Academy — Joueurs</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0800;
+  --card:#160d02;
+  --card2:#1f1504;
+  --accent:#E8A812;
+  --acc2:#F5C430;
+  --maroon:#8B2000;
+  --gray:#9a8570;
+  --lgray:#5a4530;
+  --line:#E8A81214;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font-family:'Outfit',sans-serif;min-height:100vh}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:#0c0800ee;backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-between;padding:0 40px;height:68px}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-logo{width:40px;height:46px;flex-shrink:0}
+.nav-title{display:flex;flex-direction:column}
+.nav-title-main{font-weight:800;font-size:15px;letter-spacing:.06em;color:var(--accent);line-height:1.1;text-transform:uppercase}
+.nav-title-sub{font-size:10px;letter-spacing:.1em;color:var(--gray);text-transform:uppercase}
+.nav-right{display:flex;align-items:center;gap:12px}
+.role-badge{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;
+  border:1px solid var(--lgray);color:var(--gray)}
+.logout-btn{background:none;border:none;color:var(--gray);cursor:pointer;font-size:13px;
+  font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:6px}
+.logout-btn:hover{color:#fff}
+
+/* HERO BANNER */
+.hero-banner{background:linear-gradient(135deg,var(--maroon) 0%,#4a1000 50%,#1f0a00 100%);
+  border-bottom:2px solid var(--accent);padding:32px 40px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.hero-left{display:flex;align-items:center;gap:20px}
+.hero-logo{width:70px;height:80px;flex-shrink:0;filter:drop-shadow(0 4px 12px #E8A81240)}
+.hero-text-label{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--acc2);
+  text-transform:uppercase;opacity:.8;margin-bottom:4px}
+.hero-title{font-size:38px;font-weight:800;letter-spacing:-.01em;line-height:1;
+  color:#fff;text-transform:uppercase}
+.hero-title span{color:var(--accent)}
+.hero-right{text-align:right}
+.count-num{font-family:'Geist Mono',monospace;font-size:44px;font-weight:700;
+  color:var(--accent);line-height:1;text-shadow:0 0 20px #E8A81240}
+.count-lbl{font-size:13px;color:var(--acc2);opacity:.7;margin-top:4px}
+
+/* PAGE */
+.page{max-width:1200px;margin:0 auto;padding:32px 40px 80px}
+
+/* FILTERS */
+.filters{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:240px}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--lgray)}
+.search-input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 16px 12px 44px;color:#fff;font-size:14px;font-family:'Outfit',sans-serif;outline:none;transition:border-color .2s}
+.search-input::placeholder{color:var(--lgray)}
+.search-input:focus{border-color:#E8A81266}
+.pos-select{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 16px;color:#fff;font-size:14px;font-family:'Outfit',sans-serif;outline:none;cursor:pointer;min-width:180px}
+.pos-select:focus{border-color:#E8A81266}
+
+/* GRID */
+.players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+
+/* CARD */
+.player-card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;cursor:pointer;transition:all .25s;animation:fadeUp .4s ease both}
+.player-card:hover{border-color:#E8A81255;box-shadow:0 8px 32px #E8A81210;transform:translateY(-3px)}
+.card-photo{position:relative;height:200px;background:var(--card2);overflow:hidden}
+.card-photo img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s}
+.player-card:hover .card-photo img{transform:scale(1.05)}
+.avatar-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:.25}
+.statut{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;backdrop-filter:blur(8px)}
+.card-info{padding:14px;border-top:2px solid var(--line)}
+.card-info h3{font-weight:700;font-size:15px;margin-bottom:6px;line-height:1.2;transition:color .2s}
+.player-card:hover .card-info h3{color:var(--accent)}
+.card-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;
+  background:var(--card2);color:var(--gray);border:1px solid #E8A81222}
+.card-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--gray)}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.active{display:flex}
+.modal-overlay{position:absolute;inset:0;background:#000000cc;backdrop-filter:blur(6px)}
+.modal-box{position:relative;background:var(--card);border:1px solid #E8A81222;
+  border-radius:20px;max-width:840px;width:100%;max-height:90vh;overflow-y:auto;
+  padding:32px;animation:fadeUp .3s ease;border-top:3px solid var(--accent)}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--card2);border:none;
+  color:var(--gray);cursor:pointer;width:32px;height:32px;border-radius:50%;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:var(--maroon);color:var(--accent)}
+
+.modal-hero{display:flex;gap:24px;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap}
+.modal-photo{flex-shrink:0;width:140px;height:140px;border-radius:16px;overflow:hidden;
+  background:var(--card2);border:2px solid #E8A81255;box-shadow:0 0 24px #E8A81220}
+.modal-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.modal-avatar-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;opacity:.25}
+.modal-info{flex:1}
+.modal-academy{font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:6px;opacity:.8}
+.modal-name{font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1;margin-bottom:10px}
+.modal-positions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pos-badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;
+  background:#E8A81218;color:var(--accent);border:1px solid #E8A81244}
+.modal-badges{display:flex;flex-wrap:wrap;gap:6px}
+.info-badge{font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;
+  background:var(--card2);border:1px solid var(--line);color:var(--gray)}
+
+.modal-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.mstat{background:var(--card2);border-radius:12px;padding:16px;text-align:center;
+  border-top:2px solid var(--accent);display:flex;flex-direction:column;gap:6px}
+.mstat-val{font-family:'Geist Mono',monospace;font-weight:700;font-size:26px;color:var(--accent)}
+.mstat-lbl{font-size:11px;color:var(--gray)}
+
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.modal-section{background:var(--card2);border-radius:12px;padding:20px;border:1px solid var(--line)}
+.accent-border{border-color:#E8A81230;border-left:3px solid var(--accent)}
+.section-title{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--acc2)}
+.section-text{font-size:13px;color:#ffffff88;line-height:1.7}
+.section-text em{color:var(--lgray)}
+
+.video-wrap{border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000;margin-top:4px}
+.video-wrap iframe{width:100%;height:100%;border:none}
+
+.modal-footer{display:flex;align-items:center;justify-content:space-between;
+  margin-top:20px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
+.footer-logo{display:flex;align-items:center;gap:10px}
+.footer-shield{width:32px;height:37px;flex-shrink:0}
+.pdf-btn{background:linear-gradient(135deg,var(--accent),var(--acc2));color:#000;font-weight:800;
+  font-size:13px;padding:10px 20px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:6px;
+  transition:opacity .2s;letter-spacing:.02em}
+.pdf-btn:hover{opacity:.85}
+
+.empty{text-align:center;padding:80px 20px;color:var(--gray);font-size:15px}
+
+/* PRINT */
+@media print{
+  nav,.hero-banner,.filters,.modal-close,.pdf-btn,.modal-overlay{display:none!important}
+  .modal{display:flex!important;position:static!important;padding:0}
+  .modal-box{max-height:none!important;border:none!important;padding:20px!important}
+  body{background:#0c0800!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+<style>
+/* ── NOUVEAU : highlight video ── */
+.modal-highlight{margin-bottom:20px}
+.modal-highlight-title{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;font-weight:700;color:var(--acc2);letter-spacing:.04em;text-transform:uppercase}
+.modal-highlight-title::after{content:'';flex:1;height:1px;background:var(--line);margin-left:8px}
+.yt-wrap{width:100%}
+.video-embed{border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.video-embed iframe{width:100%;height:100%;border:none}
+.video-thumb{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#000;border:1px solid var(--line);display:block;text-decoration:none;cursor:pointer}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.video-thumb:hover img{transform:scale(1.03)}
+.video-thumb-overlay{position:absolute;inset:0;background:#00000055;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:background .2s}
+.video-thumb:hover .video-thumb-overlay{background:#00000077}
+.video-play-btn{width:64px;height:64px;border-radius:50%;background:#ff0000ee;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px #0006;transition:transform .2s}
+.video-thumb:hover .video-play-btn{transform:scale(1.1)}
+.video-play-btn svg{margin-left:4px}
+.video-thumb-label{font-size:13px;font-weight:700;color:#fff;letter-spacing:.04em;text-shadow:0 1px 4px #000a}
+.video-link-btn{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 18px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;transition:border-color .2s}
+.video-link-btn:hover{border-color:var(--accent)}
+
+/* ── NOUVEAU : stats saison ── */
+.season-block{background:var(--card2);border-radius:12px;padding:16px 20px;margin-bottom:20px;border:1px solid var(--line)}
+.season-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.season-title{font-size:13px;font-weight:700;color:var(--acc2);text-transform:uppercase;letter-spacing:.06em}
+.season-tag{font-size:11px;font-family:'Geist Mono',monospace;background:var(--accent);color:#000;padding:2px 8px;border-radius:6px;font-weight:700}
+.season-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sstat{text-align:center;background:var(--bg);border-radius:10px;padding:12px 8px;border:1px solid var(--line)}
+.sstat-val{font-family:'Geist Mono',monospace;font-weight:700;font-size:22px;color:var(--accent)}
+.sstat-lbl{font-size:10px;color:var(--gray);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── NOUVEAU : info extra (naissance, club) ── */
+.modal-extra-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.extra-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;background:var(--card2);border:1px solid var(--line);color:var(--gray)}
+</style>
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo"><img src="Logo International Football Academy.png" alt="IFA" style="width:100%;height:100%;object-fit:contain"/></div>
+    <div class="nav-title">
+      <span class="nav-title-main">International Football Academy</span>
+      <span class="nav-title-sub">Scouting Platform</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="role-badge">⚙️ Admin</span>
+    <button class="logout-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Déconnexion
+    </button>
+  </div>
+</nav>
+
+<div class="hero-banner">
+  <div class="hero-left">
+    <div class="hero-logo"><img src="Logo International Football Academy.png" alt="IFA" style="width:100%;height:100%;object-fit:contain"/></div>
+    <div>
+      <div class="hero-text-label">Sénégal · Académie de Football</div>
+      <div class="hero-title">Nos <span>Joueurs</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="count-num" id="count">28</div>
+    <div class="count-lbl">joueurs référencés</div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="filters">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" id="search" type="text" placeholder="Rechercher un joueur…" oninput="filterPlayers()"/>
+    </div>
+    <select class="pos-select" id="posFilter" onchange="filterPlayers()">
+      <option value="">Tous les postes</option>
+      <option value="Ailier">Ailier</option><option value="Attaquant">Attaquant</option><option value="Défenseur Central">Défenseur Central</option><option value="Gardien">Gardien</option><option value="Latéral Droit">Latéral Droit</option><option value="Latéral Gauche">Latéral Gauche</option><option value="Milieu Offensif">Milieu Offensif</option><option value="Milieu central">Milieu central</option><option value="Milieu défensif">Milieu défensif</option>
+    </select>
+  </div>
+
+  <div class="players-grid" id="grid">
+  <div class="player-card" onclick="openPlayer('2f4140eb-429d-819d-8518-f76f9c13eecd')" style="animation-delay:0ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/dd652582-736c-48e5-bd45-378cf01e98bf/Cheikh_Diop.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=682363951d3fd3fa05c8ed4e857435946787ef95b77010fb90aa451d20dcd660&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Abdou Khadre diop" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Abdou Khadre diop</h3>
+      <div class="card-badges"><span class="badge">Latéral Gauche</span></div>
+      <div class="card-meta">
+        <span>18 ans</span>
+        <span>165 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-80f1-96da-d4e6518dffa1')" style="animation-delay:40ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/409f7ca5-6194-4716-8098-6c4c97d3ceee/Abdoulaye_Sambou_Anssoumana.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=5fb1c9a7b4b509db003ea6a753fbdd2d5fa8e18c4d8956aac0f8ad7693ea72a7&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Abdoulaye Sambou Anssoumana" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Abdoulaye Sambou Anssoumana</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-8024-8584-f4eb43a61910')" style="animation-delay:80ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/c3977256-a09c-49bf-8126-55beb5b1ba81/Adama_Dieng.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=69814192c6488d684c16be2d302cf05d84ce24663b6336182fd900477f6100fd&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Adama Dieng" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Adama Dieng</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-81cd-94f4-f55f130ae8de')" style="animation-delay:120ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/67bc1eb0-3189-46fe-aad3-7a36737ba518/Alhousseine_Diakite.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=28da46ecaed41bfcf01079c86e87fc1004e4909f34df09e312e7f17bcc5bd0bc&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Alhousseine Diakité " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Alhousseine Diakité </h3>
+      <div class="card-badges"><span class="badge">Défenseur Central</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>183 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-809a-9338-f30e1d3e58f5')" style="animation-delay:160ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/d240c442-f557-422a-b4a6-a4b0c931a117/Assane_Dialo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=329ff818d5d79f8406d843c8f3b037dde6dde4f95e76b207ce01eed91102b7c5&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Assane Diallo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Assane Diallo</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f5140eb-429d-81cf-b6bc-e5e5e47bdddd')" style="animation-delay:200ms">
+    <div class="card-photo"><div class="avatar-placeholder">🦁</div></div>
+    <div class="card-info">
+      <h3>Baba sene</h3>
+      <div class="card-badges"><span class="badge">Gardien</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>188 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-812b-ac6a-c8293570f92c')" style="animation-delay:240ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/eb04482e-f4a0-438c-9f6c-3995d7222d8f/Balla_Diagne.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=337ec0c178334841ad0c13ce3fab1c5ed010de0d4fa166306382e417d0a9bd6a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Balla moussa diagne " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Balla moussa diagne </h3>
+      <div class="card-badges"><span class="badge">Défenseur Central</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>188 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-8096-86c0-f33bad555cf7')" style="animation-delay:280ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/6ab86ca2-f93d-4da2-be59-48114ebd3091/Baye_Mbaye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=52a265de2714d6d9e3671d5dac3a551ecb3853df8f6b6e9be92700bcd099f345&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Baye Mbaye" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Baye Mbaye</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('322140eb-429d-8032-a307-d7ce2e61bdd5')" style="animation-delay:320ms">
+    <div class="card-photo"><div class="avatar-placeholder">🦁</div></div>
+    <div class="card-info">
+      <h3>Elhadj faty</h3>
+      <div class="card-badges"><span class="badge">Milieu central</span></div>
+      <div class="card-meta">
+        <span>18 ans</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-8171-b9ef-df56ac600a42')" style="animation-delay:360ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/0b4bef6f-1fb1-4ea8-8bac-49041bc635a1/Elhadj_Niang.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=e1bf7464593e178c68ea2ff951b92fdf75778d768eee96e83b9f34095045ee9c&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Elhadji Mohamed Niang " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Elhadji Mohamed Niang </h3>
+      <div class="card-badges"><span class="badge">Ailier</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>175 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-8124-86e2-f7263b75cde1')" style="animation-delay:400ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/4afb5f1f-e202-43b6-a640-94501eb36753/Ibrahima_Mbow.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=95b3d45052f7ffd1ecd37ea61a4f223315ace75313ddfceafdaed25f2e008a06&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Ibrahima Mbao " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Ibrahima Mbao </h3>
+      <div class="card-badges"><span class="badge">Défenseur Central</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>198 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-80b5-9ad5-e000cac5e3b8')" style="animation-delay:440ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/345752f4-b4a5-4879-a386-4eb14bf3173b/Kadialy_Sane.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=d10254e94bbeda166c35e0b895d5c375454e68ab3c94d0da959b061047efef26&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Kadialy Sané" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Kadialy Sané</h3>
+      <div class="card-badges"><span class="badge">Ailier</span></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f4140eb-429d-814c-9458-dc146f25dd60')" style="animation-delay:480ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/2a0d4ebf-ac3f-4dd0-a428-3b029f97ca64/Kalidou_Diallo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=8800311d2b4551b440fb779a520458dcb74e083e165ebb4916377735cdec18b6&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Kalidou Diallo " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Kalidou Diallo </h3>
+      <div class="card-badges"><span class="badge">Milieu Offensif</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>177 cm</span>
+        <span>Ambidextre</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-813f-8cac-ccfbd5d5fd44')" style="animation-delay:520ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/161e5501-ca2e-4714-90c6-eefd60a05766/maguette_Gueye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=04468d2fa3778dabb65ac92d0d2b3ee71621813401a12477a402691ddeff0c6a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Magatte gaye " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Magatte gaye </h3>
+      <div class="card-badges"><span class="badge">Latéral Droit</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>178 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f4140eb-429d-8137-b641-d1cc3dbf5171')" style="animation-delay:560ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/961ac340-404f-4642-a5af-3ff4eaa89996/Mamadou_Korka_Diedhhiou.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=deb966716c68c6d49b0444d9b6ca99ba8a84411bc08e3b58ac464e731e1262e8&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Mamadou lamine korka diedhiou " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Mamadou lamine korka diedhiou </h3>
+      <div class="card-badges"><span class="badge">Attaquant</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>185 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f4140eb-429d-8139-9e85-c180b9722469')" style="animation-delay:600ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/cb30a003-3ebc-495b-a871-1ddd6af3b771/Mame_Faye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=c2b3abf1e7cb4a670a2b934f8e3c6583b5f5b12db5d359eb3580864e31d9f7c6&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Mame cheikh faye " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Mame cheikh faye </h3>
+      <div class="card-badges"><span class="badge">Défenseur Central</span></div>
+      <div class="card-meta">
+        <span>14 ans</span>
+        <span>184 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-8124-a1bd-eee689ec93d8')" style="animation-delay:640ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/e8c4e181-022a-4058-b81f-1d861354644e/Mame_Thierno.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=e9d0dd56b285a925409cd9272c5696e29faca9a9d710a0f321ab9bffbfc50b56&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Mame Thierno faye " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Mame Thierno faye </h3>
+      <div class="card-badges"><span class="badge">Ailier</span><span class="badge">Attaquant</span></div>
+      <div class="card-meta">
+        <span>18 ans</span>
+        <span>190 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f5140eb-429d-8180-91ff-ce787ba94b2b')" style="animation-delay:680ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/92a2b98a-04a8-40ae-b485-541b72485375/Medoune_Sene.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=7bc7cbe5fe649f234fee3dbb73f026625b25841554d34c7cce7c6d554be0fa67&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Medoune sene " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Medoune sene </h3>
+      <div class="card-badges"><span class="badge">Milieu défensif</span></div>
+      <div class="card-meta">
+        <span>18 ans</span>
+        <span>185 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('322140eb-429d-8099-b8cf-f662f57e1021')" style="animation-delay:720ms">
+    <div class="card-photo"><div class="avatar-placeholder">🦁</div></div>
+    <div class="card-info">
+      <h3>Mohamed Mansour Sow</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>15 ans</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('320140eb-429d-80e7-b3f5-f0020bd8b786')" style="animation-delay:760ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/09a42c35-b2d4-4ec1-974c-dcf1f7d86f66/Mohamed_Sow.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f1d14b769d70ae760d9926e16100262744b2f5a21ba4d443bbecc21420f08dbd&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Mohamed Sow" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Mohamed Sow</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>—</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f5140eb-429d-81da-804b-f2f72b3bd2ef')" style="animation-delay:800ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/71b5f9a2-55f2-49b7-9522-8a62329e89c2/Mouhammed_Thiam.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=cbd4f834555ba653be265d88096caaef33316321211ea14f9fb2cc61d99a55ed&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Mouhamed thiam" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Mouhamed thiam</h3>
+      <div class="card-badges"><span class="badge">Milieu central</span></div>
+      <div class="card-meta">
+        <span>19 ans</span>
+        <span>195 cm</span>
+        <span>Ambidextre</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-81c8-a37b-d41e8967cf0e')" style="animation-delay:840ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/04ca25ad-f898-4ad7-8a64-372bd104ebaf/Moussa_Dia.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=c3b7655718b2d79a9cca9d5d778290ce7c596c5de7e8044014fd7a3d12273acc&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Moussa Dia" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Moussa Dia</h3>
+      <div class="card-badges"><span class="badge">Milieu central</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>180 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-811f-8d2b-d2a758b3cd17')" style="animation-delay:880ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/2c5735c0-d47c-4c12-81e5-aee5ae5522fd/Ngagne_Sene.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f578cef50914fb91f7415fa253d1c3cfafd6731f7bfdadaf404a10914b4f8f39&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Ngagne Demba Sene" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Ngagne Demba Sene</h3>
+      <div class="card-badges"><span class="badge">Défenseur Central</span><span class="badge">Latéral Droit</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>187 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-81cd-82bb-e2183fddb117')" style="animation-delay:920ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/c1a68c07-a1b1-43d5-bf25-47914bad3a5b/ouseynou_gueye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=73520926bdb30cce9ac1f2474ea5c55460a406d9f4f06fa30f5ea6bc58f1c802&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Ousseynou Gueye" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Ousseynou Gueye</h3>
+      <div class="card-badges"><span class="badge">Gardien</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>187 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2ff140eb-429d-8134-8d11-df505976e6db')" style="animation-delay:960ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/0fb16cbf-2d05-45fb-bc29-0c164874187c/Sekou_Keita.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=7e7f2da5b71adce436312b3285de8e5af6a545fcfa8141e78828dc05a1f9a6c1&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Sékou Keita " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Sékou Keita </h3>
+      <div class="card-badges"><span class="badge">Milieu central</span></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>169 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('322140eb-429d-80fd-863e-f50cd0481621')" style="animation-delay:1000ms">
+    <div class="card-photo"><div class="avatar-placeholder">🦁</div></div>
+    <div class="card-info">
+      <h3>Serigne Fallou Ndiaye</h3>
+      <div class="card-badges"></div>
+      <div class="card-meta">
+        <span>16 ans</span>
+        <span>—</span>
+        <span>—</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f4140eb-429d-818e-8e8c-e5925b83eebe')" style="animation-delay:1040ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/8c56dd1d-530c-40f4-988d-63c8581b54f0/Mouhammed_Ly.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f0719107e1de71b126a89f9ed14443d74814c4100b242afaf5c2463ac88d41fa&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Seydina Mouhamed ly " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Seydina Mouhamed ly </h3>
+      <div class="card-badges"><span class="badge">Milieu Offensif</span><span class="badge">Ailier</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>177 cm</span>
+        <span>Gauche</span>
+      </div>
+    </div>
+  </div>
+  <div class="player-card" onclick="openPlayer('2f5140eb-429d-81fa-bb6c-e6ab5167ffec')" style="animation-delay:1080ms">
+    <div class="card-photo"><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/ccefa815-c449-4744-a12a-52eb40df689c/Souleymane_Dabo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=ff313f607ab0d53d2a06cb66ebcd3c329331c3e05ff9a721ca43a258cfeb0b53&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject" alt="Souleymane Dabo " onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="avatar-placeholder" style="display:none">🦁</div></div>
+    <div class="card-info">
+      <h3>Souleymane Dabo </h3>
+      <div class="card-badges"><span class="badge">Milieu Offensif</span><span class="badge">Ailier</span></div>
+      <div class="card-meta">
+        <span>17 ans</span>
+        <span>175 cm</span>
+        <span>Droit</span>
+      </div>
+    </div>
+  </div></div>
+  <div class="empty" id="empty" style="display:none">Aucun joueur trouvé</div>
+</div>
+
+
+
+<!-- ── MODAL DYNAMIQUE (unique) ─────────────────────────────────────────── -->
+<div class="modal" id="modal-dynamic">
+  <div class="modal-overlay" onclick="closePlayer()"></div>
+  <div class="modal-box" id="modal-dynamic-box">
+    <button class="modal-close" onclick="closePlayer()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const PLAYERS = [{"id": "2f4140eb-429d-819d-8518-f76f9c13eecd", "nom": "Abdou Khadre diop", "dob": "2008-04-01", "age": 18, "taille": 165, "poids": null, "piedFort": ["Gauche"], "position": ["Latéral Gauche"], "pointsForts": "Techniquement pas mal joueur  offensive", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/dd652582-736c-48e5-bd45-378cf01e98bf/Cheikh_Diop.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=682363951d3fd3fa05c8ed4e857435946787ef95b77010fb90aa451d20dcd660&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-80f1-96da-d4e6518dffa1", "nom": "Abdoulaye Sambou Anssoumana", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "vitesse technique ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/409f7ca5-6194-4716-8098-6c4c97d3ceee/Abdoulaye_Sambou_Anssoumana.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=5fb1c9a7b4b509db003ea6a753fbdd2d5fa8e18c4d8956aac0f8ad7693ea72a7&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-8024-8584-f4eb43a61910", "nom": "Adama Dieng", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/c3977256-a09c-49bf-8126-55beb5b1ba81/Adama_Dieng.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=69814192c6488d684c16be2d302cf05d84ce24663b6336182fd900477f6100fd&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-81cd-94f4-f55f130ae8de", "nom": "Alhousseine Diakité ", "dob": "2010-01-31", "age": 16, "taille": 183, "poids": null, "piedFort": ["Droit"], "position": ["Défenseur Central"], "pointsForts": "Joueur qui as une bonne lecture de jeu dure sur l’homme techniquement pas mal ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/67bc1eb0-3189-46fe-aad3-7a36737ba518/Alhousseine_Diakite.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=28da46ecaed41bfcf01079c86e87fc1004e4909f34df09e312e7f17bcc5bd0bc&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-809a-9338-f30e1d3e58f5", "nom": "Assane Diallo", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/d240c442-f557-422a-b4a6-a4b0c931a117/Assane_Dialo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=329ff818d5d79f8406d843c8f3b037dde6dde4f95e76b207ce01eed91102b7c5&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f5140eb-429d-81cf-b6bc-e5e5e47bdddd", "nom": "Baba sene", "dob": "2010-04-04", "age": 16, "taille": 188, "poids": null, "piedFort": ["Gauche"], "position": ["Gardien"], "pointsForts": "Il est bon ballon pied et fort sur sa ligne", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-812b-ac6a-c8293570f92c", "nom": "Balla moussa diagne ", "dob": "2008-12-25", "age": 17, "taille": 188, "poids": null, "piedFort": ["Droit"], "position": ["Défenseur Central"], "pointsForts": "Joueur technique avec une bonne lecture de jeu qui est aussi bonne sur les relances  bonne sur les duels", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/eb04482e-f4a0-438c-9f6c-3995d7222d8f/Balla_Diagne.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=337ec0c178334841ad0c13ce3fab1c5ed010de0d4fa166306382e417d0a9bd6a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-8096-86c0-f33bad555cf7", "nom": "Baye Mbaye", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/6ab86ca2-f93d-4da2-be59-48114ebd3091/Baye_Mbaye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=52a265de2714d6d9e3671d5dac3a551ecb3853df8f6b6e9be92700bcd099f345&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "322140eb-429d-8032-a307-d7ce2e61bdd5", "nom": "Elhadj faty", "dob": "2007-05-12", "age": 18, "taille": null, "poids": null, "piedFort": [], "position": ["Milieu central"], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-8171-b9ef-df56ac600a42", "nom": "Elhadji Mohamed Niang ", "dob": "2008-07-02", "age": 17, "taille": 175, "poids": null, "piedFort": ["Droit"], "position": ["Ailier"], "pointsForts": "Joueur qui as une bonne vitesse ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/0b4bef6f-1fb1-4ea8-8bac-49041bc635a1/Elhadj_Niang.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=e1bf7464593e178c68ea2ff951b92fdf75778d768eee96e83b9f34095045ee9c&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-8124-86e2-f7263b75cde1", "nom": "Ibrahima Mbao ", "dob": "2009-12-10", "age": 16, "taille": 198, "poids": null, "piedFort": ["Gauche"], "position": ["Défenseur Central"], "pointsForts": "Joueur techniquement pas mal ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/4afb5f1f-e202-43b6-a640-94501eb36753/Ibrahima_Mbow.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=95b3d45052f7ffd1ecd37ea61a4f223315ace75313ddfceafdaed25f2e008a06&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-80b5-9ad5-e000cac5e3b8", "nom": "Kadialy Sané", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": ["Droit"], "position": ["Ailier"], "pointsForts": "rapide technique ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/345752f4-b4a5-4879-a386-4eb14bf3173b/Kadialy_Sane.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=d10254e94bbeda166c35e0b895d5c375454e68ab3c94d0da959b061047efef26&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f4140eb-429d-814c-9458-dc146f25dd60", "nom": "Kalidou Diallo ", "dob": "2009-12-10", "age": 16, "taille": 177, "poids": null, "piedFort": ["Ambidextre"], "position": ["Milieu Offensif"], "pointsForts": "Il joueur techniquement il est bon avec une bonne vision de jeu tactiquement pas mal aussi", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/2a0d4ebf-ac3f-4dd0-a428-3b029f97ca64/Kalidou_Diallo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=8800311d2b4551b440fb779a520458dcb74e083e165ebb4916377735cdec18b6&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-813f-8cac-ccfbd5d5fd44", "nom": "Magatte gaye ", "dob": "2009-09-20", "age": 16, "taille": 178, "poids": null, "piedFort": ["Droit"], "position": ["Latéral Droit"], "pointsForts": "Joueur physiquement top avec une bonne volume de jeu  défensivement bon", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/161e5501-ca2e-4714-90c6-eefd60a05766/maguette_Gueye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=04468d2fa3778dabb65ac92d0d2b3ee71621813401a12477a402691ddeff0c6a&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f4140eb-429d-8137-b641-d1cc3dbf5171", "nom": "Mamadou lamine korka diedhiou ", "dob": "2010-03-02", "age": 16, "taille": 185, "poids": null, "piedFort": ["Gauche"], "position": ["Attaquant"], "pointsForts": "Attaquant puissant bon sur les duel aérien et pas mal dos au jeu", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/961ac340-404f-4642-a5af-3ff4eaa89996/Mamadou_Korka_Diedhhiou.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=deb966716c68c6d49b0444d9b6ca99ba8a84411bc08e3b58ac464e731e1262e8&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f4140eb-429d-8139-9e85-c180b9722469", "nom": "Mame cheikh faye ", "dob": "2011-12-25", "age": 14, "taille": 184, "poids": null, "piedFort": ["Gauche"], "position": ["Défenseur Central"], "pointsForts": "Joueur technique avec une bonne vision de jeu ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/cb30a003-3ebc-495b-a871-1ddd6af3b771/Mame_Faye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=c2b3abf1e7cb4a670a2b934f8e3c6583b5f5b12db5d359eb3580864e31d9f7c6&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-8124-a1bd-eee689ec93d8", "nom": "Mame Thierno faye ", "dob": "2008-02-12", "age": 18, "taille": 190, "poids": null, "piedFort": ["Droit"], "position": ["Ailier", "Attaquant"], "pointsForts": "Joueur rapide dribbler puissant pas mal côté finition ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "https://youtu.be/PKx9sJ-KK3E", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/e8c4e181-022a-4058-b81f-1d861354644e/Mame_Thierno.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=e9d0dd56b285a925409cd9272c5696e29faca9a9d710a0f321ab9bffbfc50b56&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f5140eb-429d-8180-91ff-ce787ba94b2b", "nom": "Medoune sene ", "dob": "2007-12-31", "age": 18, "taille": 185, "poids": null, "piedFort": ["Droit"], "position": ["Milieu défensif"], "pointsForts": "Une bonne qualité technique capable aussi de marquer sur balle arrêté ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/92a2b98a-04a8-40ae-b485-541b72485375/Medoune_Sene.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=7bc7cbe5fe649f234fee3dbb73f026625b25841554d34c7cce7c6d554be0fa67&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "322140eb-429d-8099-b8cf-f662f57e1021", "nom": "Mohamed Mansour Sow", "dob": "2011-03-15", "age": 15, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "320140eb-429d-80e7-b3f5-f0020bd8b786", "nom": "Mohamed Sow", "dob": null, "age": null, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/09a42c35-b2d4-4ec1-974c-dcf1f7d86f66/Mohamed_Sow.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f1d14b769d70ae760d9926e16100262744b2f5a21ba4d443bbecc21420f08dbd&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f5140eb-429d-81da-804b-f2f72b3bd2ef", "nom": "Mouhamed thiam", "dob": "2007-04-04", "age": 19, "taille": 195, "poids": null, "piedFort": ["Ambidextre"], "position": ["Milieu central"], "pointsForts": "Un joueur très technique capable de casse les lignes un bon dribbleur", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/71b5f9a2-55f2-49b7-9522-8a62329e89c2/Mouhammed_Thiam.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=cbd4f834555ba653be265d88096caaef33316321211ea14f9fb2cc61d99a55ed&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-81c8-a37b-d41e8967cf0e", "nom": "Moussa Dia", "dob": "2008-11-11", "age": 17, "taille": 180, "poids": null, "piedFort": ["Droit"], "position": ["Milieu central"], "pointsForts": "Milieu terrain mobile pas mal balle au pied ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/04ca25ad-f898-4ad7-8a64-372bd104ebaf/Moussa_Dia.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=c3b7655718b2d79a9cca9d5d778290ce7c596c5de7e8044014fd7a3d12273acc&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-811f-8d2b-d2a758b3cd17", "nom": "Ngagne Demba Sene", "dob": "2008-12-31", "age": 17, "taille": 187, "poids": null, "piedFort": ["Droit"], "position": ["Défenseur Central", "Latéral Droit"], "pointsForts": "Joueur puissant dure sur les duel avec une bonne pointe de vitesse ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/2c5735c0-d47c-4c12-81e5-aee5ae5522fd/Ngagne_Sene.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f578cef50914fb91f7415fa253d1c3cfafd6731f7bfdadaf404a10914b4f8f39&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-81cd-82bb-e2183fddb117", "nom": "Ousseynou Gueye", "dob": "2008-08-15", "age": 17, "taille": 187, "poids": null, "piedFort": ["Droit"], "position": ["Gardien"], "pointsForts": "Bon sur sa ligne et explosifs ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/c1a68c07-a1b1-43d5-bf25-47914bad3a5b/ouseynou_gueye.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=73520926bdb30cce9ac1f2474ea5c55460a406d9f4f06fa30f5ea6bc58f1c802&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2ff140eb-429d-8134-8d11-df505976e6db", "nom": "Sékou Keita ", "dob": "2010-02-05", "age": 16, "taille": 169, "poids": null, "piedFort": ["Droit"], "position": ["Milieu central"], "pointsForts": "Techniquement pas mal avec une grosse volume de jeu - pressing vitesse gros volume de jeu ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/0fb16cbf-2d05-45fb-bc29-0c164874187c/Sekou_Keita.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=7e7f2da5b71adce436312b3285de8e5af6a545fcfa8141e78828dc05a1f9a6c1&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "322140eb-429d-80fd-863e-f50cd0481621", "nom": "Serigne Fallou Ndiaye", "dob": "2009-08-10", "age": 16, "taille": null, "poids": null, "piedFort": [], "position": [], "pointsForts": "", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f4140eb-429d-818e-8e8c-e5925b83eebe", "nom": "Seydina Mouhamed ly ", "dob": "2008-10-05", "age": 17, "taille": 177, "poids": null, "piedFort": ["Gauche"], "position": ["Milieu Offensif", "Ailier"], "pointsForts": "Techniquement il es moins mais avec une bonne volume de jeu", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/8c56dd1d-530c-40f4-988d-63c8581b54f0/Mouhammed_Ly.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=f0719107e1de71b126a89f9ed14443d74814c4100b242afaf5c2463ac88d41fa&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}, {"id": "2f5140eb-429d-81fa-bb6c-e6ab5167ffec", "nom": "Souleymane Dabo ", "dob": "2009-01-30", "age": 17, "taille": 175, "poids": null, "piedFort": ["Droit"], "position": ["Milieu Offensif", "Ailier", "Attaquant"], "pointsForts": "Un joueur polyvalent techniquement et intelligent dans le jeu ", "axes": "", "nationalite": "", "statut": "", "videoUrl": "", "photo": "https://prod-files-secure.s3.us-west-2.amazonaws.com/0a6e6768-e635-46a1-9375-68d6ff1f305f/ccefa815-c449-4744-a12a-52eb40df689c/Souleymane_Dabo.jpeg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIAZI2LB466SWWCAGTH%2F20260404%2Fus-west-2%2Fs3%2Faws4_request&X-Amz-Date=20260404T045515Z&X-Amz-Expires=3600&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEMz%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCXVzLXdlc3QtMiJHMEUCIQDKx0DyezFL3uuyjJCGmGVyXoQWVc0qscQ0yitycH3JYQIgAT%2FVYTW6ePvpkjExaHCd6shYacERJ%2Fiue8E6o%2BDFYjEqiAQIlf%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw2Mzc0MjMxODM4MDUiDFWaB1ik7dGqmPDLPCrcA4Ev%2FgqmL9HNvmI8UaBDTOeYh3DF9qUpYgdERrlmuqH5LGX4QcmfdXDoWHeIkA1ZZfGDOMx9ro1Fgx2ZoUPUmbqD4e9qszrHP4reVcfW1mY%2BQRvgkTz6u97WEBBTGzeNPg4euYMmr4xKzQbI3a3LDQrvV4OgqpZC%2BtkSKtK5ooR%2FOUtE3%2BlWtp%2F%2BEBOoskjg7n0sWVmzgbzDzjS0bpqdwTjb02Hz%2FIuAeLSGcEUAyNZ9cZrLORBc64XfcqJ%2FqEBoxDgoOgi8PdIwCKAU1cpLvKznlpjBrHcE5x1tY7VpRk4%2B6Xv39Sw2Y67A5wUB7abk9oiQK8xlUdIa5Gi%2FYIq0bbt4XRGhAA6BlC2I%2FNuWy%2FWpI7NwBxoPvXFxdaYavFbTGlRxXgoiavXbBaBbgtfPwAwD0xyIp7MAfUCuQyi5PKI9gwLUCWAEdj1R8pbhL1FLBre7hS%2Fp6ANXR0lwdejS7%2FGxKxTuaPb97x4GJ2Fy3qKfypqK1zQYsdNXJB6rWqbWCNEa%2B3RSDQjRAmelFzftVI5%2BbPUX8ARLQ8MQCh2UyBn6JuygcqDEAXwwF67xX3L57%2BQtbvqfZon6XcEtya3sEE9i%2Bf6CcP8s2h51qZqxTory7tlPH2xcFdi45mstMOmews4GOqUBFAQmd5OzJzmWOgIUuMOc1ckaaEfleJixot%2F7lEsL8tBiyDdL1cG9Ox%2BG15vFbklxzbtzRywGBP6GtlpcE6BKMYACpuZCp6ea1hTs2c6iW2Fby8jWSh%2F%2B2Uf9sSGSpW2zpFwSKhpurmW2G3BJoGj9Ku%2FmXf%2BthJNpo8q0exDhJI%2FJdkXzn9V4jM22oa0EKLWV9ONiFOHp%2BX7g5XZx53z%2F%2F8o0vRZY&X-Amz-Signature=ff313f607ab0d53d2a06cb66ebcd3c329331c3e05ff9a721ca43a258cfeb0b53&X-Amz-SignedHeaders=host&x-amz-checksum-mode=ENABLED&x-id=GetObject", "finContrat": "", "saison": "", "matchs": null, "minutes": null, "buts": null, "passes": null, "lieuNaissance": ""}];
+
+/* ── Utilitaires ── */
+/* ── Fallback auto si YouTube bloque l'embed (erreur 150/153) ── */
+window.addEventListener('message', function(e){
+  if(e.origin !== 'https://www.youtube.com') return;
+  try {
+    const data = JSON.parse(e.data);
+    if(data.event === 'onError' && (data.info === 150 || data.info === 153 || data.info === 101)){
+      // Trouver l'iframe qui a envoyé l'erreur et basculer sur la miniature
+      document.querySelectorAll('iframe[id^="yt-iframe-"]').forEach(function(iframe){
+        if(iframe.contentWindow === e.source){
+          const vid = iframe.id.replace('yt-iframe-','');
+          const embedEl = document.getElementById('yt-embed-'+vid);
+          const thumbEl = document.getElementById('yt-thumb-'+vid);
+          if(embedEl) embedEl.style.display='none';
+          if(thumbEl) thumbEl.style.display='block';
+        }
+      });
+    }
+  } catch(_){}
+});
+
+function ytId(url){
+  if(!url)return null;
+  const m=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function esc(s){return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'):'';}
+
+/* ── Filtres ── */
+function filterPlayers(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const pos=document.getElementById('posFilter').value;
+  const cards=document.querySelectorAll('.player-card');
+  let visible=0;
+  cards.forEach((card,i)=>{
+    const p=PLAYERS[i];
+    const matchQ=!q||p.nom.toLowerCase().includes(q)||p.position.some(p=>p.toLowerCase().includes(q));
+    const matchP=!pos||p.position.includes(pos);
+    card.style.display=matchQ&&matchP?'':'none';
+    if(matchQ&&matchP)visible++;
+  });
+  document.getElementById('count').textContent=visible;
+  document.getElementById('empty').style.display=visible===0?'block':'none';
+}
+
+/* ── Modal dynamique ── */
+function openPlayer(id){
+  const p=PLAYERS.find(x=>x.id===id);
+  if(!p)return;
+
+  const statusColors={
+    'Disponible':'background:#16a34a22;color:#4ade80;border-color:#4ade8044',
+    'En essai':'background:#3b82f622;color:#60a5fa;border-color:#60a5fa44',
+    'Sous contrat':'background:#ffffff10;color:#9a8570;border-color:#ffffff18',
+    'Blessé':'background:#ef444422;color:#f87171;border-color:#f8717144',
+  };
+
+  /* ── Photo ── */
+  const photoHtml = p.photo
+    ? `<img src="${esc(p.photo)}" alt="${esc(p.nom)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="modal-avatar-ph" style="display:none">🦁</div>`
+    : `<div class="modal-avatar-ph">🦁</div>`;
+
+  /* ── Positions ── */
+  const posHtml = (p.position||[]).map(pos=>`<span class="pos-badge">${esc(pos)}</span>`).join('');
+
+  /* ── Statut ── */
+  const statutHtml = p.statut
+    ? `<span class="info-badge" style="${statusColors[p.statut]||''}; font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid;backdrop-filter:blur(8px)">${esc(p.statut)}</span>`
+    : '';
+
+  /* ── Badges identité ── */
+  const badges=[];
+  if(p.nationalite) badges.push(`<span class="info-badge">🌍 ${esc(p.nationalite)}</span>`);
+  if(p.age) badges.push(`<span class="info-badge">🎂 ${p.age} ans</span>`);
+  if(p.taille) badges.push(`<span class="info-badge">📏 ${p.taille} cm</span>`);
+  if(p.poids) badges.push(`<span class="info-badge">⚖️ ${p.poids} kg</span>`);
+  if(p.piedFort&&p.piedFort.length) badges.push(`<span class="info-badge">⚽ ${esc(p.piedFort.join(' / '))}</span>`);
+  if(p.finContrat) badges.push(`<span class="info-badge">📅 Contrat ${esc(p.finContrat)}</span>`);
+
+  /* ── Extra (naissance, club) ── */
+  const extraBadges=[];
+  if(p.lieuNaissance) extraBadges.push(`<span class="extra-badge">📍 ${esc(p.lieuNaissance)}</span>`);
+  if(p.dob) extraBadges.push(`<span class="extra-badge">🗓 ${p.dob}</span>`);
+  const extraRow = extraBadges.length ? `<div class="modal-extra-row">${extraBadges.join('')}</div>` : '';
+
+  /* ── Stats physiques ── */
+  const piedVal = p.piedFort&&p.piedFort.length ? p.piedFort.join('/') : '—';
+
+  /* ── Stats saison ── */
+  const hasSeason = p.matchs!==null||p.minutes!==null||p.buts!==null||p.passes!==null;
+  const seasonHtml = hasSeason ? `
+    <div class="season-block">
+      <div class="season-header">
+        <span class="season-title">📊 Stats Saison</span>
+        ${p.saison ? `<span class="season-tag">${esc(p.saison)}</span>` : ''}
+      </div>
+      <div class="season-stats">
+        <div class="sstat"><div class="sstat-val">${p.matchs??'—'}</div><div class="sstat-lbl">Matchs</div></div>
+        <div class="sstat"><div class="sstat-val">${p.minutes??'—'}</div><div class="sstat-lbl">Minutes</div></div>
+        <div class="sstat"><div class="sstat-val">${p.buts??'—'}</div><div class="sstat-lbl">Buts</div></div>
+        <div class="sstat"><div class="sstat-val">${p.passes??'—'}</div><div class="sstat-lbl">Passes D.</div></div>
+      </div>
+    </div>` : '';
+
+  /* ── Vidéo highlight ── */
+  let videoHtml='';
+  if(p.videoUrl){
+    const vid=ytId(p.videoUrl);
+    const thumbUrl = vid ? `https://img.youtube.com/vi/${vid}/maxresdefault.jpg` : null;
+    const thumbFallback = vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : null;
+    videoHtml=`<div class="modal-highlight">
+      <div class="modal-highlight-title">🎥 Highlight Vidéo</div>
+      ${vid
+        ? `<div id="yt-wrap-${vid}" class="yt-wrap">
+            <div id="yt-embed-${vid}" class="video-embed">
+              <iframe
+                id="yt-iframe-${vid}"
+                src="https://www.youtube.com/embed/${vid}?enablejsapi=1&origin=${encodeURIComponent(location.origin||'')}"
+                allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <a id="yt-thumb-${vid}" href="https://www.youtube.com/watch?v=${vid}" target="_blank"
+               class="video-thumb" style="display:none">
+              <img src="${thumbUrl}" alt="Highlight vidéo"
+                   onerror="this.src='${thumbFallback}'"/>
+              <div class="video-thumb-overlay">
+                <div class="video-play-btn">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+                <span class="video-thumb-label">Regarder sur YouTube</span>
+              </div>
+            </a>
+           </div>`
+        : `<a href="${esc(p.videoUrl)}" target="_blank" class="video-link-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+            Voir la vidéo
+           </a>`
+      }
+    </div>`;
+  }
+
+  /* ── Points forts / Axes ── */
+  const profilHtml=`
+    <div class="modal-grid">
+      <div class="modal-section accent-border">
+        <div class="section-title">✅ Points forts</div>
+        <p class="section-text">${p.pointsForts ? esc(p.pointsForts) : '<em>Non renseigné</em>'}</p>
+      </div>
+      <div class="modal-section">
+        <div class="section-title">📈 Axes d'amélioration</div>
+        <p class="section-text">${p.axes ? esc(p.axes) : '<em>Non renseigné</em>'}</p>
+      </div>
+    </div>`;
+
+  /* ── Footer ── */
+  const footerHtml=`
+    <div class="modal-footer">
+      <div class="footer-logo">
+        <div class="footer-shield"><img src="Logo International Football Academy.png" alt="IFA" style="width:100%;height:100%;object-fit:contain"/></div>
+        <div>
+          <div style="font-weight:800;font-size:13px;letter-spacing:.04em">INTERNATIONAL FOOTBALL ACADEMY</div>
+          <div style="font-size:11px;color:#9a8570">Sénégal · Plateforme de Scouting</div>
+        </div>
+      </div>
+      <button class="pdf-btn" style="background:transparent;color:var(--accent);border:1.5px solid var(--accent);" onclick="generatePlayerCover('${p.id}')">🎬 Couverture Vidéo</button>
+      <button class="pdf-btn" onclick="printPlayer('${p.id}')">⬇ Télécharger PDF</button>
+    </div>`;
+
+  /* ── Assemblage ── */
+  document.getElementById('modal-content').innerHTML=`
+    <div class="modal-hero">
+      <div class="modal-photo">${photoHtml}</div>
+      <div class="modal-info">
+        <div class="modal-academy">INTERNATIONAL FOOTBALL ACADEMY</div>
+        <h2 class="modal-name">${esc(p.nom.toUpperCase())}</h2>
+        <div class="modal-positions">${posHtml}${statutHtml}</div>
+        <div class="modal-badges">${badges.join('')}</div>
+      </div>
+    </div>
+    ${extraRow}
+    <div class="modal-stats">
+      <div class="mstat"><span class="mstat-val">${p.age??'—'}</span><span class="mstat-lbl">Âge</span></div>
+      <div class="mstat"><span class="mstat-val">${p.taille??'—'}</span><span class="mstat-lbl">Taille (cm)</span></div>
+      <div class="mstat"><span class="mstat-val">${p.poids??'—'}</span><span class="mstat-lbl">Poids (kg)</span></div>
+      <div class="mstat"><span class="mstat-val" style="font-size:${piedVal.length>6?'14px':'15px'}">${esc(piedVal)}</span><span class="mstat-lbl">Pied fort</span></div>
+    </div>
+    ${seasonHtml}
+    ${profilHtml}
+    ${videoHtml}
+    ${footerHtml}`;
+
+  const modal=document.getElementById('modal-dynamic');
+  modal.classList.add('active');
+  document.body.style.overflow='hidden';
+}
+
+function closePlayer(){
+  document.getElementById('modal-dynamic').classList.remove('active');
+  document.body.style.overflow='';
+  // Stop any playing video
+  const box=document.getElementById('modal-content');
+  box.querySelectorAll('iframe').forEach(f=>{f.src=f.src});
+}
+
+function printPlayer(id){openPlayer(id);setTimeout(()=>window.print(),400);}
+
+function generatePlayerCover(id){
+  const p = PLAYERS.find(x => x.id === id);
+  if(!p) return;
+
+  const fullName = p.nom.toUpperCase().trim();
+  const nameParts = fullName.split(' ');
+  const lastName = nameParts.slice(1).join(' ') || nameParts[0];
+  const firstName = nameParts[0];
+
+  // Qualities from pointsForts (first 3)
+  let qualities = [];
+  if(p.pointsForts){
+    qualities = p.pointsForts.split(/[\n,;·•\-]+/).map(s=>s.trim()).filter(Boolean).slice(0,3);
+  }
+
+  // Photo
+  const photoSection = p.photo
+    ? `<div style="position:absolute;right:0;top:0;width:50%;height:100%;overflow:hidden;">
+         <img src="${esc(p.photo)}" style="width:100%;height:100%;object-fit:cover;object-position:top center;" crossorigin="anonymous"/>
+         <div style="position:absolute;inset:0;background:linear-gradient(to right,#0e1c3a 0%,#0e1c3a 5%,transparent 40%);"></div>
+       </div>`
+    : `<div style="position:absolute;right:0;top:0;width:50%;height:100%;background:linear-gradient(135deg,#1a2744,#0e1c3a);display:flex;align-items:center;justify-content:center;font-size:120px;opacity:.15;">🦁</div>`;
+
+  // Main position data
+  const mainPosCode = p.position && p.position.length ? p.position[0] : '';
+  const POSITIONS_MAP = {
+    'Gardien':'GK','Gardien de but':'GK',
+    'Défenseur Central':'CB','Défenseur central':'CB',
+    'Latéral Droit':'RB','Latéral droit':'RB',
+    'Latéral Gauche':'LB','Latéral gauche':'LB',
+    'Milieu défensif':'CDM','Milieu Défensif':'CDM',
+    'Milieu Central':'CM','Milieu central':'CM',
+    'Milieu offensif':'CAM','Milieu Offensif':'CAM',
+    'Ailier Droit':'RW','Ailier droit':'RW',
+    'Ailier Gauche':'LW','Ailier gauche':'LW',
+    'Ailier':'RW',
+    'Attaquant':'ST','Avant-centre':'ST',
+    'Latéral':'RB'
+  };
+  const POS_COORDS = {
+    'GK':{x:100,y:255},'CB':{x:100,y:215},'RB':{x:160,y:215},'LB':{x:40,y:215},
+    'RWB':{x:170,y:180},'LWB':{x:30,y:180},'CDM':{x:100,y:175},'CM':{x:100,y:140},
+    'CAM':{x:100,y:100},'RM':{x:160,y:140},'LM':{x:40,y:140},
+    'RW':{x:160,y:75},'LW':{x:40,y:75},'CF':{x:100,y:50},'ST':{x:100,y:30}
+  };
+  const posCode = POSITIONS_MAP[mainPosCode] || mainPosCode;
+  const posCoord = POS_COORDS[posCode];
+
+  const pitchSvgMini = posCoord ? `
+    <svg viewBox="0 0 200 280" width="140" height="196" style="display:block;filter:drop-shadow(0 4px 12px #000a)">
+      <rect x="2" y="2" width="196" height="276" fill="#1f4d3a" stroke="#fff" stroke-width="2"/>
+      <line x1="2" y1="140" x2="198" y2="140" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="100" cy="140" r="28" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="100" cy="140" r="2" fill="#fff"/>
+      <rect x="60" y="2" width="80" height="36" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <rect x="80" y="2" width="40" height="14" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <rect x="60" y="242" width="80" height="36" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <rect x="80" y="264" width="40" height="14" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="${posCoord.x}" cy="${posCoord.y}" r="13" fill="#fff" stroke="#E8A812" stroke-width="2.5"/>
+      <text x="${posCoord.x}" y="${posCoord.y+4}" text-anchor="middle" fill="#0e1c3a" font-family="monospace" font-weight="700" font-size="9">${posCode}</text>
+    </svg>` : '';
+
+  const qualHtml = qualities.map(q =>
+    `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+       <div style="width:4px;height:28px;background:#E8A812;border-radius:2px;flex-shrink:0;"></div>
+       <span style="font-family:sans-serif;font-weight:700;font-size:22px;color:#fff;text-transform:uppercase;letter-spacing:.06em;">${esc(q)}</span>
+     </div>`).join('');
+
+  const piedLabel = p.piedFort && p.piedFort.length
+    ? p.piedFort.map(x=> x==='Droit'?'DROIT':x==='Gauche'?'GAUCHE':x==='Ambidextre'?'AMBIDEXTRE':x.toUpperCase()).join('/')
+    : '';
+
+  const html = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<title>Cover — ${esc(p.nom)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#0e1c3a;font-family:'Outfit',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.print-bar{position:fixed;top:16px;right:16px;z-index:100}
+.print-btn{background:#E8A812;color:#000;border:none;padding:10px 22px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif}
+@media print{.print-bar{display:none}html,body{width:1280px;height:720px}}
+</style>
+</head>
+<body>
+<div class="print-bar"><button class="print-btn" onclick="window.print()">⬇ Exporter</button></div>
+
+<div style="position:relative;width:1280px;height:720px;background:#0e1c3a;overflow:hidden;">
+
+  <div style="position:absolute;left:0;top:0;width:55%;height:100%;background:linear-gradient(160deg,#1a2f5a 0%,#0e1c3a 70%);"></div>
+  <div style="position:absolute;left:48%;top:0;width:6px;height:100%;background:linear-gradient(180deg,#E8A812,#F5C430);opacity:.6;transform:skewX(-3deg);"></div>
+
+  <svg style="position:absolute;right:42%;top:50%;transform:translateY(-50%);opacity:.04;" width="320" height="450" viewBox="0 0 200 280" fill="none">
+    <rect x="2" y="2" width="196" height="276" stroke="#fff" stroke-width="2"/>
+    <line x1="2" y1="140" x2="198" y2="140" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="100" cy="140" r="28" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <rect x="60" y="2" width="80" height="36" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <rect x="60" y="242" width="80" height="36" stroke="#fff" stroke-width="1.5" fill="none"/>
+  </svg>
+
+  ${photoSection}
+
+  <div style="position:absolute;left:0;top:0;width:52%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:60px 50px 60px 60px;">
+
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:32px;">
+      <img src="Logo International Football Academy.png" alt="IFA" style="width:52px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 8px #E8A81255)"/>
+      <div>
+        <div style="font-weight:800;font-size:11px;letter-spacing:.18em;color:#E8A812;text-transform:uppercase;line-height:1.2;">INTERNATIONAL</div>
+        <div style="font-weight:800;font-size:11px;letter-spacing:.18em;color:#E8A812;text-transform:uppercase;line-height:1.2;">FOOTBALL ACADEMY</div>
+      </div>
+    </div>
+
+    <div style="font-weight:900;font-size:${fullName.length>22?'52':fullName.length>16?'62':'72'}px;line-height:.9;letter-spacing:-.02em;color:#fff;text-transform:uppercase;margin-bottom:18px;text-shadow:0 4px 24px #0008;">
+      ${esc(firstName)}<br/>${esc(lastName)}
+    </div>
+
+    <div style="width:80px;height:4px;background:linear-gradient(90deg,#E8A812,#F5C430);border-radius:2px;margin-bottom:24px;"></div>
+
+    <div style="display:flex;gap:24px;margin-bottom:32px;flex-wrap:wrap;">
+      ${p.dob ? `<div style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10px;font-weight:700;letter-spacing:.14em;color:#E8A812;text-transform:uppercase;">NAISSANCE</span><span style="font-size:16px;font-weight:700;color:#fff;">${esc(p.dob)}</span></div>` : ''}
+      ${p.taille ? `<div style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10px;font-weight:700;letter-spacing:.14em;color:#E8A812;text-transform:uppercase;">TAILLE</span><span style="font-size:16px;font-weight:700;color:#fff;">${p.taille} CM</span></div>` : ''}
+      ${piedLabel ? `<div style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10px;font-weight:700;letter-spacing:.14em;color:#E8A812;text-transform:uppercase;">PIED</span><span style="font-size:16px;font-weight:700;color:#fff;">${piedLabel}</span></div>` : ''}
+      ${posCode ? `<div style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:10px;font-weight:700;letter-spacing:.14em;color:#E8A812;text-transform:uppercase;">POSTE</span><span style="font-size:16px;font-weight:700;color:#fff;">${esc(mainPosCode)}</span></div>` : ''}
+    </div>
+
+    <div style="display:flex;gap:32px;align-items:flex-start;">
+      ${qualities.length ? `<div style="flex:1;"><div style="font-size:10px;font-weight:700;letter-spacing:.16em;color:#E8A812;text-transform:uppercase;margin-bottom:14px;">QUALITÉS</div>${qualHtml}</div>` : ''}
+      ${pitchSvgMini ? `<div style="flex-shrink:0;"><div style="font-size:10px;font-weight:700;letter-spacing:.16em;color:#E8A812;text-transform:uppercase;margin-bottom:10px;text-align:center;">POSITION</div>${pitchSvgMini}</div>` : ''}
+    </div>
+
+  </div>
+
+  <div style="position:absolute;bottom:0;left:0;right:0;height:48px;background:linear-gradient(90deg,#E8A812 0%,#F5C430 60%,#E8A812 100%);display:flex;align-items:center;justify-content:space-between;padding:0 48px;">
+    <span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:13px;letter-spacing:.18em;color:#0e1c3a;text-transform:uppercase;">INTERNATIONAL FOOTBALL ACADEMY — SCOUTING</span>
+    <span style="font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;letter-spacing:.1em;color:#0e1c3a;text-transform:uppercase;">IFA-SENEGAL.COM</span>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `cover_${p.nom.toLowerCase().replace(/\s+/g,'_')}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
